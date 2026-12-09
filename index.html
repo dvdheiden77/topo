@@ -1,1 +1,386 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<title>Topografie Nederland Quiz</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    max-width:900px;
+    margin:auto;
+    padding:20px;
+    background:#f4f6f9;
+}
+
+h1{
+    color:#005a9c;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 2px 6px rgba(0,0,0,.1);
+    margin-bottom:15px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    box-sizing:border-box;
+}
+
+select{
+    padding:10px;
+    font-size:16px;
+}
+
+button{
+    background:#005a9c;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:6px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+button:hover{
+    background:#003f72;
+}
+
+#timer{
+    color:red;
+    font-size:26px;
+    font-weight:bold;
+}
+
+.correct{
+    color:green;
+}
+
+.wrong{
+    color:red;
+}
+
+.score{
+    font-size:24px;
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+</style>
+
+</head>
+<body>
+
+<h1>🗺️ Topografie Nederland Quiz</h1>
+
+<div class="card">
+
+    <h3>Instellingen</h3>
+
+    <label>Aantal vragen:</label>
+
+    <select id="aantalVragen">
+        <option value="10">10 vragen</option>
+        <option value="20" selected>20 vragen</option>
+        <option value="30">30 vragen</option>
+        <option value="40">40 vragen</option>
+        <option value="60">60 vragen</option>
+    </select>
+
+    <br><br>
+
+    <button onclick="startQuiz()">
+        Start nieuwe quiz
+    </button>
+
+</div>
+
+<p><strong>⏱ Tijd:</strong> <span id="timer">00:00</span></p>
+
+<div id="quiz"></div>
+
+<button onclick="controleerQuiz()">
+    Controleer toets
+</button>
+
+<div id="result"></div>
+
+<script>
+
+const plaatsen = [
+
+["1","Delfzijl"],
+["2","Winschoten"],
+["3","Groningen"],
+["4","Drachten"],
+["5","Leeuwarden"],
+["6","Sneek"],
+["7","Heerenveen"],
+["8","Assen"],
+["9","Emmen"],
+["10","Hoogeveen"],
+["11","Meppel"],
+["12","Zwolle"],
+["13","Deventer"],
+["14","Almelo"],
+["15","Hengelo"],
+["16","Enschede"],
+["17","Winterswijk"],
+["18","Doetinchem"],
+["19","Arnhem"],
+["20","Nijmegen"],
+["21","Ede"],
+["22","Apeldoorn"],
+["23","Harderwijk"],
+["24","Emmeloord"],
+["25","Lelystad"],
+["26","Almere"],
+["27","Den Helder"],
+["28","Alkmaar"],
+["29","Hoorn"],
+["30","Purmerend"],
+["31","Zaandam"],
+["32","Haarlem"],
+["33","Amsterdam"],
+["34","Hilversum"],
+["35","Amersfoort"],
+["36","Utrecht"],
+["37","Gouda"],
+["38","Leiden"],
+["39","Zoetermeer"],
+["40","Den Haag"],
+["41","Delft"],
+["42","Schiedam"],
+["43","Vlaardingen"],
+["44","Rotterdam"],
+["45","Dordrecht"],
+["46","Goes"],
+["47","Middelburg"],
+["48","Vlissingen"],
+["49","Terneuzen"],
+["50","Bergen op Zoom"],
+["51","Roosendaal"],
+["52","Breda"],
+["53","Tilburg"],
+["54","'s-Hertogenbosch"],
+["55","Eindhoven"],
+["56","Helmond"],
+["57","Venlo"],
+["58","Roermond"],
+["59","Heerlen"],
+["60","Maastricht"]
+
+];
+
+let gekozenVragen = [];
+let tijd = 0;
+let timerInterval = null;
+
+function shuffle(array){
+
+    for(let i=array.length-1;i>0;i--){
+
+        let j = Math.floor(
+            Math.random() * (i + 1)
+        );
+
+        [array[i],array[j]] =
+        [array[j],array[i]];
+    }
+
+}
+
+function startQuiz(){
+
+    clearInterval(timerInterval);
+
+    const aantal =
+        parseInt(
+            document.getElementById(
+                "aantalVragen"
+            ).value
+        );
+
+    let kopie=[...plaatsen];
+
+    shuffle(kopie);
+
+    gekozenVragen =
+        kopie.slice(0,aantal);
+
+    let html="";
+
+    gekozenVragen.forEach(
+        (plaats,index)=>{
+
+        html += `
+        <div class="card">
+
+            <strong>
+                Vraag ${index+1}
+                van ${aantal}
+            </strong>
+
+            <br><br>
+
+            Welke plaats hoort bij nummer
+
+            <strong>${plaats[0]}</strong>?
+
+            <input
+                type="text"
+                id="q${index}"
+                placeholder="Typ hier je antwoord">
+
+        </div>
+        `;
+    });
+
+    document.getElementById("quiz")
+        .innerHTML = html;
+
+    document.getElementById("result")
+        .innerHTML = "";
+
+    tijd = aantal * 30;
+
+    updateTimer();
+
+    timerInterval =
+        setInterval(updateTimer,1000);
+
+}
+
+function updateTimer(){
+
+    let minuten =
+        Math.floor(tijd / 60);
+
+    let seconden =
+        tijd % 60;
+
+    document.getElementById("timer")
+        .textContent =
+        minuten.toString()
+        .padStart(2,'0')
+        + ":"
+        +
+        seconden.toString()
+        .padStart(2,'0');
+
+    if(tijd <= 0){
+
+        clearInterval(timerInterval);
+
+        alert(
+            "⏰ Tijd is om!"
+        );
+
+        controleerQuiz();
+
+        return;
+    }
+
+    tijd--;
+
+}
+
+function controleerQuiz(){
+
+    clearInterval(timerInterval);
+
+    let score = 0;
+
+    let fouten = "";
+
+    gekozenVragen.forEach(
+        (plaats,index)=>{
+
+        let antwoord =
+            document
+            .getElementById(
+                `q${index}`
+            )
+            .value
+            .trim()
+            .toLowerCase();
+
+        let juist =
+            plaats[1]
+            .toLowerCase();
+
+        if(
+            antwoord === juist
+        ){
+            score++;
+        }
+        else{
+
+            fouten +=
+            `<li class="wrong">
+            Nummer ${plaats[0]}
+            = ${plaats[1]}
+            </li>`;
+        }
+
+    });
+
+    const percentage =
+        (score /
+        gekozenVragen.length)
+        * 100;
+
+    const cijfer =
+        (
+            1 +
+            (percentage / 100) * 9
+        ).toFixed(1);
+
+    document.getElementById(
+        "result"
+    ).innerHTML =
+
+    `
+    <div class="card">
+
+        <div class="score">
+
+            ✅ Score:
+            ${score}
+            /
+            ${gekozenVragen.length}
+
+        </div>
+
+        <div class="score">
+
+            🎓 Cijfer:
+            ${cijfer}
+
+        </div>
+
+        <h3>Foute antwoorden</h3>
+
+        <ul>
+            ${fouten || "<li>Geen fouten! 🎉</li>"}
+        </ul>
+
+    </div>
+    `;
+
+}
+
+startQuiz();
+
+</script>
+
+</body>
+</html>
